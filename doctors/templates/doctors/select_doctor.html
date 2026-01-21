@@ -1,0 +1,32 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Select Doctor - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<section class="container" style="margin-top: 2rem;">
+    <div class="card">
+        <h3><i class="fas fa-user-md text-primary"></i> Select a Doctor</h3>
+        <p class="text-muted mb-3">Choose a doctor to manage their schedule</p>
+
+        <div class="row">
+            {% for doctor in doctors %}
+            <div class="col-4">
+                <a href="?doctor_id={{ doctor.id }}" class="card"
+                    style="display: block; text-decoration: none; color: inherit;">
+                    <div class="text-center">
+                        <div class="doctor-avatar"
+                            style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 1rem;">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <h5>Dr. {{ doctor.user.get_full_name }}</h5>
+                        <p class="text-muted">{{ doctor.specialization }}</p>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <p class="text-muted">No doctors found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

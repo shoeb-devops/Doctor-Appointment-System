@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment Details - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<section class="container" style="max-width: 900px; margin-top: 2rem;">
+    <div class="d-flex justify-between align-center mb-3">
+        <div>
+            <h2>Appointment Details</h2>
+            <p class="text-muted">Booking ID: {{ appointment.booking_id }}</p>
+        </div>
+        <a href="{% url 'dashboard:booking_requests' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Appointment Info -->
+        <div class="col-8">
+            <div class="card">
+                <div class="d-flex justify-between align-center mb-2">
+                    <h4><i class="fas fa-calendar-check text-primary"></i> Appointment Information</h4>
+                    <span class="badge badge-{{ appointment.status }}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <p><strong><i class="fas fa-user"></i> Patient Name:</strong><br>{{ appointment.patient_name }}
+                        </p>
+                        <p><strong><i class="fas fa-phone"></i> Phone:</strong><br>{{ appointment.patient_phone }}</p>
+                        <p><strong><i class="fas fa-envelope"></i> Email:</strong><br>{{ appointment.patient_email|default:'-' }}</p>
+                        <p><strong><i class="fas fa-venus-mars"></i> Gender:</strong> {{ appointment.get_patient_gender_display|default:'-' }}</p>
+                        <p><strong><i class="fas fa-birthday-cake"></i> Age:</strong> {{ appointment.patient_age|default:'-' }}</p>
+                    </div>
+                    <div class="col-6">
+                        <p><strong><i class="fas fa-user-md"></i> Doctor:</strong><br>Dr. {{ appointment.doctor.user.get_full_name }}</p>
+                        <p><strong><i class="fas fa-stethoscope"></i> Specialization:</strong><br>{{ appointment.doctor.specialization }}</p>
+                        <p><strong><i class="fas fa-calendar"></i> Date:</strong><br>{{ appointment.appointment_date|date:'F d, Y' }}</p>
+                        <p><strong><i class="fas fa-clock"></i> Time:</strong><br>{{ appointment.time_slot_display }}
+                        </p>
+                        <p><strong><i class="fas fa-globe"></i> Booking Method:</strong> {{ appointment.get_booking_method_display }}</p>
+                    </div>
+                </div>
+
+                {% if appointment.symptoms %}
+                <div class="mt-2">
+                    <p><strong><i class="fas fa-notes-medical"></i> Symptoms:</strong></p>
+                    <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius-sm);">
+                        {{ appointment.symptoms }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if appointment.notes %}
+                <div class="mt-2">
+                    <p><strong><i class="fas fa-sticky-note"></i> Patient Notes:</strong></p>
+                    <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius-sm);">
+                        {{ appointment.notes }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if appointment.attachment %}
+                <div class="mt-2">
+                    <p><strong><i class="fas fa-paperclip"></i> Attachment:</strong></p>
+                    <a href="{{ appointment.attachment.url }}" target="_blank" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-download"></i> Download Attachment
+                    </a>
+                </div>
+                {% endif %}
+
+                <div class="mt-2 text-muted">
+                    <small>Created: {{ appointment.created_at|date:'F d, Y g:i A' }}</small><br>
+                    <small>Last Updated: {{ appointment.updated_at|date:'F d, Y g:i A' }}</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="col-4">
+            {% if can_manage %}
+            <div class="card">
+                <h4><i class="fas fa-cogs text-primary"></i> Actions</h4>
+
+                {% if appointment.status == 'pending' %}
+                <form method="post" class="mb-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-check"></i> Approve
+                    </button>
+                </form>
+
+                <form method="post" class="mb-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <div class="form-group">
+                        <textarea name="admin_notes" class="form-control" rows="2"
+                            placeholder="Reason for rejection (optional)"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="fas fa-times"></i> Reject
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if appointment.status == 'approved' %}
+                <form method="post" class="mb-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="complete">
+                    <button type="submit" class="btn btn-info w-100">
+                        <i class="fas fa-check-double"></i> Mark Completed
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if appointment.status in 'pending,approved' %}
+                <hr style="border-color: var(--border-color);">
+                <h5>Reschedule</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reschedule">
+                    <div class="form-group">
+                        <label class="form-label">New Date</label>
+                        <input type="date" name="new_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Time</label>
+                        <input type="time" name="new_time_start" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="fas fa-calendar-alt"></i> Reschedule
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="card mt-2">
+                <h4><i class="fas fa-sticky-note text-warning"></i> Admin Notes</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_notes">
+                    <div class="form-group">
+                        <textarea name="admin_notes" class="form-control"
+                            rows="4">{{ appointment.admin_notes }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="fas fa-save"></i> Save Notes
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

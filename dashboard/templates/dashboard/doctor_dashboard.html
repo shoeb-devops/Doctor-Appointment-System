@@ -1,0 +1,116 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Doctor Dashboard - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<section class="container" style="margin-top: 2rem;">
+    <div class="d-flex justify-between align-center mb-3">
+        <div>
+            <h2>Welcome, Dr. {{ user.get_full_name }}!</h2>
+            <p class="text-muted">{{ doctor.specialization }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'doctors:manage_schedule' %}" class="btn btn-secondary">
+                <i class="fas fa-calendar-alt"></i> Manage Schedule
+            </a>
+            <a href="{% url 'doctors:manage_dayoffs' %}" class="btn btn-secondary">
+                <i class="fas fa-calendar-times"></i> Day-offs
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ today_appointments.count }}</h3>
+                <p>Today's Appointments</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ pending_count }}</h3>
+                <p>Pending Requests</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Today's Appointments -->
+        <div class="col-6">
+            <div class="card">
+                <h4><i class="fas fa-clock text-primary"></i> Today's Schedule</h4>
+
+                {% if today_appointments %}
+                {% for apt in today_appointments %}
+                <div
+                    style="background: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 0.75rem;">
+                    <div class="d-flex justify-between align-center">
+                        <div>
+                            <strong>{{ apt.patient_name }}</strong>
+                            <p class="text-muted mb-0" style="font-size: 0.875rem;">
+                                {{ apt.time_slot_display }} | {{ apt.patient_phone }}
+                            </p>
+                        </div>
+                        <span class="badge badge-{{ apt.status }}">{{ apt.get_status_display }}</span>
+                    </div>
+                    {% if apt.symptoms %}
+                    <p class="text-muted mt-1 mb-0" style="font-size: 0.875rem;">
+                        <i class="fas fa-notes-medical"></i> {{ apt.symptoms|truncatechars:50 }}
+                    </p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No appointments scheduled for today.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="col-6">
+            <div class="card">
+                <h4><i class="fas fa-calendar-check text-success"></i> Upcoming Appointments</h4>
+
+                {% if upcoming_appointments %}
+                {% for apt in upcoming_appointments %}
+                <div
+                    style="background: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 0.75rem;">
+                    <div class="d-flex justify-between align-center">
+                        <div>
+                            <strong>{{ apt.patient_name }}</strong>
+                            <p class="text-muted mb-0" style="font-size: 0.875rem;">
+                                {{ apt.appointment_date|date:'M d, Y' }} at {{ apt.time_slot_start|time:'g:i A' }}
+                            </p>
+                        </div>
+                        <span class="badge badge-{{ apt.status }}">{{ apt.get_status_display }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No upcoming appointments.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="card mt-3">
+        <h4>Quick Links</h4>
+        <div class="d-flex gap-2">
+            <a href="{% url 'doctors:profile' doctor.profile_slug %}" class="btn btn-primary">
+                <i class="fas fa-eye"></i> View My Profile
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">
+                <i class="fas fa-user-cog"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,134 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Manage Schedule - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'dashboard:home' %}" class="navbar-brand">
+                <i class="fas fa-hospital"></i> Pro-Active Medical
+            </a>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li><a href="{% url 'dashboard:home' %}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                    Dashboard</a></li>
+            <li><a href="{% url 'dashboard:booking_requests' %}" class="sidebar-link"><i
+                        class="fas fa-calendar-check"></i> Booking Requests</a></li>
+            <li><a href="{% url 'dashboard:manage_doctors' %}" class="sidebar-link active"><i
+                        class="fas fa-user-md"></i> Manage Doctors</a></li>
+            <li><a href="{% url 'dashboard:manage_users' %}" class="sidebar-link"><i class="fas fa-users"></i> Manage
+                    Users</a></li>
+            <li><a href="{% url 'dashboard:reports' %}" class="sidebar-link"><i class="fas fa-chart-bar"></i>
+                    Reports</a></li>
+            <li><a href="{% url 'accounts:logout' %}" class="sidebar-link"><i class="fas fa-sign-out-alt"></i>
+                    Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <div class="d-flex justify-between align-center mb-4">
+            <div>
+                <h2>Manage Schedule</h2>
+                <p class="text-muted">Set weekly availability for Dr. {{ doctor.user.get_full_name }}</p>
+            </div>
+            <a href="{% url 'dashboard:manage_doctors' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Doctors
+            </a>
+        </div>
+
+        <form method="post" class="schedule-form">
+            {% csrf_token %}
+            {{ formset.management_form }}
+
+            <div class="row">
+                {% for form in formset %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 {% if form.is_active.value %}border-primary{% endif %}">
+                        <div class="card-header d-flex justify-between align-center py-3">
+                            <h5 class="m-0 fw-bold">
+                                <i class="far fa-calendar-alt me-2 text-primary"></i>
+                                {{ form.instance.get_day_of_week_display }}
+                            </h5>
+                            <div class="form-check form-switch m-0">
+                                {{ form.is_active }}
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {{ form.id }}
+                            <div class="row g-2">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label small text-muted">Start Time</label>
+                                    {{ form.start_time }}
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label small text-muted">End Time</label>
+                                    {{ form.end_time }}
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Duration (min)</label>
+                                    {{ form.slot_duration }}
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small text-muted">Max Patients</label>
+                                    {{ form.max_patients }}
+                                </div>
+                            </div>
+
+                            <!-- Hidden Fields -->
+                            {{ form.day_of_week.as_hidden }}
+                            {% if form.instance.pk %}{{ form.DELETE.as_hidden }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="fixed-bottom-bar bg-white border-top p-3 shadow-lg d-flex justify-content-end gap-3"
+                style="position: sticky; bottom: 0; z-index: 100;">
+                <a href="{% url 'doctors:manage_dayoffs' %}?doctor_id={{ doctor.id }}"
+                    class="btn btn-warning text-white">
+                    <i class="fas fa-calendar-times me-2"></i> Manage Day Offs
+                </a>
+                <button type="submit" class="btn btn-primary px-5">
+                    <i class="fas fa-save me-2"></i> Save Weekly Schedule
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background: var(--card-bg);
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        background: rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid var(--border-color);
+        border-radius: 10px 10px 0 0 !important;
+    }
+
+    .form-control,
+    .form-select {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+</style>
+{% endblock %}

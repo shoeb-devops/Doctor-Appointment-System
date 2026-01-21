@@ -1,0 +1,45 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}My Profile - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 3rem;">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-circle text-primary"></i> My Profile</h3>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if user.profile_picture %}
+            <div class="text-center mb-3">
+                <img src="{{ user.profile_picture.url }}" alt="Profile" class="doctor-avatar"
+                    style="width: 100px; height: 100px;">
+            </div>
+            {% endif %}
+
+            <div class="row">
+                {% for field in form %}
+                <div class="{% if field.name in 'first_name,last_name' %}col-6{% else %}col-12{% endif %}">
+                    <div class="form-group">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <small class="text-danger">{{ field.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <a href="{% url 'dashboard:home' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

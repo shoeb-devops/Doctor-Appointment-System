@@ -1,0 +1,111 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Pro-Active Medical - Book Doctor Appointments Online{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title fade-in">Book Your Doctor<br>Appointment Online</h1>
+        <p class="hero-subtitle fade-in">Skip the waiting room. Find top doctors, check real-time availability, and book
+            appointments instantly.</p>
+        <div class="hero-actions fade-in">
+            <a href="{% url 'doctors:list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Find Doctors
+            </a>
+            <a href="{% url 'appointments:check_status' %}" class="btn btn-outline btn-lg">
+                <i class="fas fa-clipboard-check"></i> Check Booking
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container mb-4">
+    <div class="text-center mb-4">
+        <h2>Why Choose Pro-Active Medical?</h2>
+        <p class="text-muted">Easy appointment booking with premium features</p>
+    </div>
+
+    <div class="row">
+        <div class="col-4">
+            <div class="card text-center fade-in" style="animation-delay: 0.1s">
+                <div class="stat-icon primary" style="margin: 0 auto 1rem; width: 80px; height: 80px; font-size: 2rem;">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h4>Easy Booking</h4>
+                <p class="text-muted">Book appointments in just a few clicks with real-time slot availability.</p>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-center fade-in" style="animation-delay: 0.2s">
+                <div class="stat-icon success" style="margin: 0 auto 1rem; width: 80px; height: 80px; font-size: 2rem;">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <h4>WhatsApp Booking</h4>
+                <p class="text-muted">Prefer WhatsApp? Book directly with prefilled messages for faster communication.
+                </p>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-center fade-in" style="animation-delay: 0.3s">
+                <div class="stat-icon info" style="margin: 0 auto 1rem; width: 80px; height: 80px; font-size: 2rem;">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h4>Top Doctors</h4>
+                <p class="text-muted">Access profiles of qualified doctors with their schedules and specializations.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="container mb-4">
+    <div class="card" style="padding: 3rem;">
+        <div class="text-center mb-3">
+            <h2>How It Works</h2>
+            <p class="text-muted">Book your appointment in 3 simple steps</p>
+        </div>
+
+        <div class="row">
+            <div class="col-4 text-center">
+                <div
+                    style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.5rem; font-weight: 700;">
+                    1</div>
+                <h4>Find a Doctor</h4>
+                <p class="text-muted">Browse our list of qualified doctors by specialization.</p>
+            </div>
+            <div class="col-4 text-center">
+                <div
+                    style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.5rem; font-weight: 700;">
+                    2</div>
+                <h4>Select Time Slot</h4>
+                <p class="text-muted">Choose an available date and time that works for you.</p>
+            </div>
+            <div class="col-4 text-center">
+                <div
+                    style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.5rem; font-weight: 700;">
+                    3</div>
+                <h4>Confirm Booking</h4>
+                <p class="text-muted">Fill in your details and confirm your appointment.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="container mb-4">
+    <div class="card glass" style="text-align: center; padding: 4rem;">
+        <h2>Ready to Book Your Appointment?</h2>
+        <p class="text-muted mb-3">Join thousands of patients who trust Pro-Active Medical for their healthcare needs.</p>
+        <div class="d-flex justify-center gap-2">
+            <a href="{% url 'doctors:list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-calendar-plus"></i> Book Now
+            </a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-outline btn-lg">
+                <i class="fas fa-user-plus"></i> Create Account
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

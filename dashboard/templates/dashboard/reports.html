@@ -1,0 +1,106 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Reports - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'dashboard:home' %}" class="navbar-brand">
+                <i class="fas fa-heartbeat"></i> Pro-Active Medical
+            </a>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="{% url 'dashboard:home' %}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i>
+                    Dashboard</a></li>
+            <li><a href="{% url 'dashboard:booking_requests' %}" class="sidebar-link"><i
+                        class="fas fa-calendar-check"></i> Booking Requests</a></li>
+            <li><a href="{% url 'dashboard:manage_doctors' %}" class="sidebar-link"><i class="fas fa-user-md"></i>
+                    Manage Doctors</a></li>
+            <li><a href="{% url 'dashboard:manage_users' %}" class="sidebar-link"><i class="fas fa-users"></i> Manage
+                    Users</a></li>
+            <li><a href="{% url 'dashboard:reports' %}" class="sidebar-link active"><i class="fas fa-chart-bar"></i>
+                    Reports</a></li>
+            <li><a href="{% url 'accounts:logout' %}" class="sidebar-link"><i class="fas fa-sign-out-alt"></i>
+                    Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <h2 class="mb-3">Reports & Analytics</h2>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon primary"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-content">
+                    <h3>{{ stats.total_appointments }}</h3>
+                    <p>Total Appointments</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon info"><i class="fas fa-calendar-plus"></i></div>
+                <div class="stat-content">
+                    <h3>{{ stats.this_month }}</h3>
+                    <p>This Month</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="fas fa-hourglass-half"></i></div>
+                <div class="stat-content">
+                    <h3>{{ stats.pending }}</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-content">
+                    <h3>{{ stats.completed }}</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- By Status -->
+            <div class="col-6">
+                <div class="card">
+                    <h4><i class="fas fa-chart-pie text-primary"></i> Appointments by Status</h4>
+                    <div style="margin-top: 1rem;">
+                        {% for item in by_status %}
+                        <div class="d-flex justify-between align-center mb-2">
+                            <span class="badge badge-{{ item.status }}">{{ item.status|title }}</span>
+                            <strong>{{ item.count }}</strong>
+                        </div>
+                        <div
+                            style="background: var(--bg-tertiary); height: 8px; border-radius: 4px; margin-bottom: 1rem;">
+                            <div
+                                style="background: var(--primary); height: 100%; border-radius: 4px; width: {% widthratio item.count stats.total_appointments 100 %}%;">
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- By Doctor -->
+            <div class="col-6">
+                <div class="card">
+                    <h4><i class="fas fa-user-md text-success"></i> Top Doctors</h4>
+                    <div style="margin-top: 1rem;">
+                        {% for item in by_doctor %}
+                        <div class="d-flex justify-between align-center"
+                            style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
+                            <span>Dr. {{ item.doctor__user__first_name }} {{ item.doctor__user__last_name }}</span>
+                            <strong>{{ item.count }} appointments</strong>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No data available.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

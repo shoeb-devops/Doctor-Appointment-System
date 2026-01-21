@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load doctors_extras %}
+
+{% block title %}Dr. {{ doctor.user.get_full_name }} - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<section class="container" style="margin-top: 2rem;">
+    <div class="row">
+        <!-- Doctor Info -->
+        <div class="col-4">
+            <div class="card doctor-card" style="position: sticky; top: 100px;">
+                <div class="doctor-avatar" style="width: 150px; height: 150px; font-size: 4rem;">
+                    {% if doctor.user.profile_picture %}
+                    <img src="{{ doctor.user.profile_picture.url }}" alt="{{ doctor.user.get_full_name }}">
+                    {% else %}
+                    <i class="fas fa-user-md"></i>
+                    {% endif %}
+                </div>
+
+                <h3 class="doctor-name">Dr. {{ doctor.user.get_full_name }}</h3>
+                <p class="doctor-specialty">{{ doctor.specialization }}</p>
+
+                <div class="doctor-info text-left" style="text-align: left;">
+                    <p><i class="fas fa-graduation-cap"></i> {{ doctor.qualifications }}</p>
+                    <p><i class="fas fa-briefcase-medical"></i> {{ doctor.experience_years }} years experience</p>
+                    {% if doctor.hospital_affiliation %}
+                    <p><i class="fas fa-hospital"></i> {{ doctor.hospital_affiliation }}</p>
+                    {% endif %}
+                    <p><i class="fas fa-money-bill"></i> Consultation Fee: <strong>Tk. {{ doctor.consultation_fee }}</strong></p>
+                </div>
+
+                {% if doctor.bio %}
+                <div class="mt-2">
+                    <h5>About</h5>
+                    <p class="text-muted">{{ doctor.bio }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Chamber Schedule -->
+                <div class="mt-3">
+                    <h5>Chamber Days</h5>
+                    <div class="schedule-grid" style="grid-template-columns: repeat(7, 1fr);">
+                        {% for day_num, day_name in "0:Mon,1:Tue,2:Wed,3:Thu,4:Fri,5:Sat,6:Sun"|split_days %}
+                        {% with active=day_num|is_schedule_day:schedules %}
+                        <div class="schedule-day {% if active %}active{% else %}off{% endif %}">
+                            <div class="schedule-day-name">{{ day_name }}</div>
+                        </div>
+                        {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Share URL -->
+                <div class="mt-3">
+                    <button class="btn btn-secondary w-100" onclick="copyShareUrl()">
+                        <i class="fas fa-share-alt"></i> Share Profile
+                    </button>
+                    <input type="hidden" id="shareUrl" value="{{ request.build_absolute_uri }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Section -->
+        <div class="col-8">
+            <div class="card">
+                <h3><i class="fas fa-calendar-check text-primary"></i> Book Appointment</h3>
+                <p class="text-muted mb-3">Select a date and time slot to book your appointment</p>
+
+                <!-- Date Selection -->
+                <div class="form-group">
+                    <label class="form-label">Select Date</label>
+                    <div class="slots-container" id="dateSlots">
+                        {% for date_info in available_dates|slice:":14" %}
+                        <div class="time-slot date-slot" data-date="{{ date_info.date|date:'Y-m-d' }}">
+                            <div style="font-weight: 600;">{{ date_info.date|date:'d' }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ date_info.date|date:'D' }}
+                            </div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">{{ date_info.date|date:'M' }}
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">No available dates in the next 30 days.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Time Slots (loaded via AJAX) -->
+                <div class="form-group" id="timeSlotsContainer" style="display: none;">
+                    <label class="form-label">Select Time</label>
+                    <div class="slots-container" id="timeSlots">
+                        <!-- Loaded dynamically -->
+                    </div>
+                    <p id="noSlotsMessage" class="text-muted" style="display: none;">No available slots for this date.
+                    </p>
+                </div>
+
+                <!-- Booking Form -->
+                <form method="post" action="{% url 'appointments:book' doctor.profile_slug %}" id="bookingForm"
+                    style="display: none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="appointment_date" id="selectedDate">
+                    <input type="hidden" name="time_slot_start" id="selectedTimeStart">
+                    <input type="hidden" name="time_slot_end" id="selectedTimeEnd">
+
+                    <hr style="border-color: var(--border-color); margin: 2rem 0;">
+
+                    <h4 class="mb-2">Your Information</h4>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" name="patient_name" class="form-control" required
+                                    value="{% if user.is_authenticated %}{{ user.get_full_name }}{% endif %}">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label class="form-label">Phone Number *</label>
+                                <input type="tel" name="patient_phone" class="form-control" required
+                                    value="{% if user.is_authenticated %}{{ user.phone }}{% endif %}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="patient_email" class="form-control"
+                                    value="{% if user.is_authenticated %}{{ user.email }}{% endif %}">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="form-group">
+                                <label class="form-label">Age</label>
+                                <input type="number" name="patient_age" class="form-control" min="0" max="120">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="form-group">
+                                <label class="form-label">Gender</label>
+                                <select name="patient_gender" class="form-control">
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Symptoms / Reason for Visit</label>
+                        <textarea name="symptoms" class="form-control" rows="3"
+                            placeholder="Briefly describe your symptoms or reason for the appointment..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Attachment (Medical reports, etc.)</label>
+                        <input type="file" name="attachment" class="form-control">
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calendar-check"></i> Confirm Booking
+                        </button>
+                        <a href="{% url 'appointments:book_whatsapp' doctor.profile_slug %}"
+                            class="btn btn-whatsapp btn-lg" onclick="return prepareWhatsApp()">
+                            <i class="fab fa-whatsapp"></i> Book via WhatsApp
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedDate = null;
+    let selectedSlot = null;
+
+    // Date selection
+    document.querySelectorAll('.date-slot').forEach(slot => {
+        slot.addEventListener('click', function () {
+            document.querySelectorAll('.date-slot').forEach(s => s.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedDate = this.dataset.date;
+            document.getElementById('selectedDate').value = selectedDate;
+            loadTimeSlots(selectedDate);
+        });
+    });
+
+    // Load time slots via AJAX
+    function loadTimeSlots(date) {
+        const container = document.getElementById('timeSlotsContainer');
+        const slotsDiv = document.getElementById('timeSlots');
+        const noSlotsMsg = document.getElementById('noSlotsMessage');
+
+        container.style.display = 'block';
+        slotsDiv.innerHTML = '<p class="text-muted">Loading slots...</p>';
+        noSlotsMsg.style.display = 'none';
+
+        fetch(`/doctors/profile/{{ doctor.profile_slug }}/slots/?date=${date}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.slots && data.slots.length > 0) {
+                    slotsDiv.innerHTML = data.slots.map(slot => `
+                    <div class="time-slot" data-start="${slot.start}" data-end="${slot.end}">
+                        ${slot.display}
+                    </div>
+                `).join('');
+
+                    // Add click handlers
+                    document.querySelectorAll('#timeSlots .time-slot').forEach(slot => {
+                        slot.addEventListener('click', function () {
+                            document.querySelectorAll('#timeSlots .time-slot').forEach(s => s.classList.remove('selected'));
+                            this.classList.add('selected');
+                            selectedSlot = {
+                                start: this.dataset.start,
+                                end: this.dataset.end
+                            };
+                            document.getElementById('selectedTimeStart').value = selectedSlot.start;
+                            document.getElementById('selectedTimeEnd').value = selectedSlot.end;
+                            document.getElementById('bookingForm').style.display = 'block';
+                        });
+                    });
+                } else {
+                    slotsDiv.innerHTML = '';
+                    noSlotsMsg.style.display = 'block';
+                    noSlotsMsg.textContent = data.message || 'No available slots for this date.';
+                }
+            })
+            .catch(error => {
+                slotsDiv.innerHTML = '<p class="text-danger">Error loading slots. Please try again.</p>';
+            });
+    }
+
+    // Copy share URL
+    function copyShareUrl() {
+        const url = document.getElementById('shareUrl').value;
+        navigator.clipboard.writeText(url).then(() => {
+            alert('Profile URL copied to clipboard!');
+        });
+    }
+
+    // Prepare WhatsApp booking
+    function prepareWhatsApp() {
+        if (!selectedDate || !selectedSlot) {
+            alert('Please select a date and time slot first.');
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

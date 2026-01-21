@@ -1,0 +1,40 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Book Appointment - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<section class="container" style="max-width: 700px; margin-top: 2rem;">
+    <div class="card">
+        <div class="mb-3">
+            <h3><i class="fas fa-calendar-check text-primary"></i> Book Appointment</h3>
+            <p class="text-muted">with Dr. {{ doctor.user.get_full_name }} - {{ doctor.specialization }}</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                {{ field }}
+                {% if field.errors %}
+                <small class="text-danger">{{ field.errors.0 }}</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calendar-check"></i> Confirm Booking
+                </button>
+                {% if via_whatsapp %}
+                <button type="submit" formaction="{% url 'appointments:book_whatsapp' doctor.profile_slug %}"
+                    class="btn btn-whatsapp btn-lg">
+                    <i class="fab fa-whatsapp"></i> Book via WhatsApp
+                </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

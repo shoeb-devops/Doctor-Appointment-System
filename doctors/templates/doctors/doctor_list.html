@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Doctors - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<section class="container" style="margin-top: 2rem;">
+    <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+        <div>
+            <h2>Find a Doctor</h2>
+            <p class="text-muted">Browse our qualified doctors and book your appointment</p>
+        </div>
+
+        <form method="get" class="d-flex gap-1">
+            <select name="specialization" class="form-control" style="width: 200px;">
+                <option value="">All Specializations</option>
+                {% for spec in specializations %}
+                <option value="{{ spec }}" {% if spec == selected_spec %}selected{% endif %}>{{ spec }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter"></i> Filter
+            </button>
+        </form>
+    </div>
+
+    {% if doctors %}
+    <div class="row">
+        {% for doctor in doctors %}
+        <div class="col-4">
+            <div class="card doctor-card fade-in" style="animation-delay: {{ forloop.counter0|divisibleby:3 }}s">
+                <div class="doctor-avatar">
+                    {% if doctor.user.profile_picture %}
+                    <img src="{{ doctor.user.profile_picture.url }}" alt="{{ doctor.user.get_full_name }}">
+                    {% else %}
+                    <i class="fas fa-user-md"></i>
+                    {% endif %}
+                </div>
+
+                <h4 class="doctor-name">Dr. {{ doctor.user.get_full_name }}</h4>
+                <p class="doctor-specialty">{{ doctor.specialization }}</p>
+
+                <div class="doctor-info">
+                    <p><i class="fas fa-graduation-cap"></i> {{ doctor.qualifications|truncatechars:50 }}</p>
+                    <p><i class="fas fa-briefcase-medical"></i> {{ doctor.experience_years }} years experience</p>
+                    {% if doctor.consultation_fee %}
+                    <p><i class="fas fa-money-bill"></i> Tk. {{ doctor.consultation_fee }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-1 justify-center">
+                    <a href="{% url 'doctors:profile' doctor.profile_slug %}" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus"></i> Book Now
+                    </a>
+                    <a href="{% url 'doctors:profile' doctor.profile_slug %}" class="btn btn-outline">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card text-center" style="padding: 3rem;">
+        <i class="fas fa-user-md text-muted" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+        <h3>No Doctors Found</h3>
+        <p class="text-muted">Try changing your filter or check back later.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

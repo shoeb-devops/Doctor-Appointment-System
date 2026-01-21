@@ -1,0 +1,44 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Register - Pro-Active Medical{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 500px; margin-top: 3rem;">
+    <div class="card">
+        <div class="text-center mb-3">
+            <h2><i class="fas fa-user-plus text-primary"></i></h2>
+            <h3>Create Account</h3>
+            <p class="text-muted">Join Pro-Active Medical to book appointments easily</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="row">
+                {% for field in form %}
+                <div class="{% if field.name in 'first_name,last_name' %}col-6{% else %}col-12{% endif %}">
+                    <div class="form-group">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <small class="text-danger">{{ field.errors.0 }}</small>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <small class="text-muted">{{ field.help_text }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-lg">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p class="text-muted">Already have an account? <a href="{% url 'accounts:login' %}">Login here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
